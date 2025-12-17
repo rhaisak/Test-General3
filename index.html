@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Examen ENAIRE – Set 2</title>
+<style>
+body{font-family:Arial;margin:20px}
+.question{margin-bottom:20px}
+.answers label{display:block;cursor:pointer}
+.correct{color:green;font-weight:bold}
+.incorrect{color:red;font-weight:bold}
+.explanation{font-size:.9em;margin-top:5px}
+#timer{font-size:20px;font-weight:bold;margin-bottom:20px}
+#result{font-size:18px;font-weight:bold;margin-top:20px}
+button{padding:10px 20px;font-size:16px}
+</style>
+</head>
+<body>
+
+<h1>Simulacro ENAIRE – Set 2 (50 preguntas)</h1>
+<div id="timer">Tiempo restante: 50:00</div>
+
+<form id="quiz"></form>
+<button onclick="finishExam()">Finalizar examen</button>
+<div id="result"></div>
+
+<script>
+const questions = [
+{q:"1. ¿Qué organismo asigna los indicadores de lugar OACI?",
+a:["EUROCONTROL","OACI","EASA","Estados sin supervisión"],
+c:1,e:"Los Estados asignan, pero OACI supervisa según Doc 7910."},
+
+{q:"2. ¿Qué mensaje AFTN tiene prioridad SS?",
+a:["Plan de vuelo","Urgencia","Socorro","Meteorológico"],
+c:2,e:"SS corresponde a mensajes de socorro."},
+
+{q:"3. ¿Qué velocidad es igual a TAS a nivel del mar en ISA?",
+a:["IAS","CAS","EAS","GS"],
+c:1,e:"CAS coincide con TAS a nivel del mar ISA."},
+
+{q:"4. ¿Qué tipo de estrés puede mejorar el rendimiento?",
+a:["Crónico","Negativo","Agudo moderado","Fatiga"],
+c:2,e:"Un estrés agudo moderado puede mejorar la alerta."},
+
+{q:"5. ¿Qué servicio NO forma parte del ATS?",
+a:["Control de aeródromo","Información de vuelo","Alerta","Gestión ATFM"],
+c:3,e:"ATFM no es ATS."},
+
+{q:"6. ¿Qué indica el código OACI GCCC?",
+a:["Gran Canaria","Canarias ACC","Tenerife Norte","Palma ACC"],
+c:1,e:"GCCC identifica Canarias ACC."},
+
+{q:"7. ¿Qué documento OACI regula PBN?",
+a:["Doc 4444","Doc 7910","Doc 9613","Doc 8168"],
+c:2,e:"Doc 9613 regula PBN."},
+
+{q:"8. ¿Qué fenómeno reduce la resistencia inducida?",
+a:["Factor de carga","Efecto suelo","Pérdida","Coffin corner"],
+c:1,e:"El efecto suelo reduce resistencia inducida."},
+
+{q:"9. ¿Qué tipo de plan de vuelo se presenta en vuelo?",
+a:["FPL","RFP","AFIL","CPL"],
+c:2,e:"AFIL se presenta en vuelo."},
+
+{q:"10. ¿Qué servicio proporciona datos CNS?",
+a:["ATS","AIS","ATFM","CNS"],
+c:3,e:"CNS proporciona comunicaciones, navegación y vigilancia."},
+
+{q:"11. ¿Qué modelo FH clasifica errores por habilidad, regla y conocimiento?",
+a:["Reason","SHELL","Rasmussen","TEM"],
+c:2,e:"Modelo de Rasmussen."},
+
+{q:"12. ¿Qué mensaje notifica llegada?",
+a:["DEP","ARR","CPL","EST"],
+c:1,e:"ARR notifica llegada."},
+
+{q:"13. ¿Qué tipo de navegación depende del terreno visible?",
+a:["RNAV","A estima","Visual","Radioeléctrica"],
+c:2,e:"Navegación visual depende del terreno."},
+
+{q:"14. ¿Qué parámetro PBN indica porcentaje de tiempo operativo?",
+a:["Exactitud","Integridad","Continuidad","Disponibilidad"],
+c:3,e:"Disponibilidad = % de tiempo operativo."},
+
+{q:"15. ¿Qué organismo gestiona el Network Manager?",
+a:["OACI","ENAIRE","EUROCONTROL","EASA"],
+c:2,e:"EUROCONTROL gestiona el NM."},
+
+{q:"16. ¿Qué fuerza aumenta al incrementar ángulo de ataque?",
+a:["Peso","Empuje","Sustentación","Resistencia parásita"],
+c:2,e:"La sustentación aumenta con el AoA."},
+
+{q:"17. ¿Qué mensaje AFTN notifica modificación?",
+a:["CNL","CHG","DLA","DEP"],
+c:1,e:"CHG notifica cambios."},
+
+{q:"18. ¿Qué sistema permite aproximación con guiado vertical?",
+a:["VOR","NDB","ILS","DME"],
+c:2,e:"ILS proporciona guiado vertical."},
+
+{q:"19. ¿Qué documento contiene procedimientos de vuelo?",
+a:["AIP","NOTAM","METAR","SIGMET"],
+c:0,e:"El AIP contiene procedimientos."},
+
+{q:"20. ¿Qué fase ATFCM se planifica meses antes?",
+a:["Táctica","Post-operacional","Pre-táctica","Estratégica"],
+c:3,e:"La fase estratégica es a largo plazo."},
+
+{q:"21. ¿Qué velocidad corrige compresibilidad?",
+a:["IAS","CAS","EAS","GS"],
+c:2,e:"EAS corrige compresibilidad."},
+
+{q:"22. ¿Qué código IATA identifica Madrid?",
+a:["MAD","BCN","PMI","VLC"],
+c:0,e:"MAD es Madrid."},
+
+{q:"23. ¿Qué concepto FH analiza amenazas antes del error?",
+a:["SHELL","TEM","Reason","Safety I"],
+c:1,e:"TEM gestiona amenazas y errores."},
+
+{q:"24. ¿Qué instrumento mide razón de descenso?",
+a:["Altímetro","Variómetro","Anemómetro","Compás"],
+c:1,e:"Variómetro."},
+
+{q:"25. ¿Qué servicio emite SIGMET?",
+a:["ATS","AIS","MET","CNS"],
+c:2,e:"El servicio MET emite SIGMET."},
+
+{q:"26. ¿Qué fenómeno ocurre a alta altitud y alta velocidad?",
+a:["Pérdida dinámica","Efecto suelo","Coffin corner","Hidroplaneo"],
+c:2,e:"Coffin corner."},
+
+{q:"27. ¿Qué mensaje sustituye un FPL original?",
+a:["AFIL","RFP","CPL","EST"],
+c:1,e:"RFP sustituye un FPL."},
+
+{q:"28. ¿Qué tipo de error FH es automático?",
+a:["Conocimiento","Regla","Habilidad","Organizacional"],
+c:2,e:"Error basado en habilidades."},
+
+{q:"29. ¿Qué código OACI identifica Barcelona ACC?",
+a:["LEBL","LECB","LECM","LECS"],
+c:1,e:"LECB es Barcelona ACC."},
+
+{q:"30. ¿Qué velocidad se usa para navegación real?",
+a:["IAS","CAS","TAS","Mach"],
+c:2,e:"TAS es velocidad real respecto al aire."},
+
+{q:"31. ¿Qué documento define prioridades AFTN?",
+a:["Doc 4444","Doc 7910","Manual AFTN","AIP"],
+c:2,e:"Manual AFTN define prioridades."},
+
+{q:"32. ¿Qué servicio ATS alerta ante emergencia?",
+a:["Control","Información","Alerta","ATFM"],
+c:2,e:"Servicio de alerta."},
+
+{q:"33. ¿Qué factor incrementa vórtices de estela?",
+a:["Menor peso","Mayor velocidad","Mayor peso","Mayor envergadura"],
+c:2,e:"Mayor peso incrementa vórtices."},
+
+{q:"34. ¿Qué mensaje informa estimadas sobre un punto?",
+a:["EST","CPL","DEP","ARR"],
+c:0,e:"EST informa estimadas."},
+
+{q:"35. ¿Qué concepto FH compara éxito y fracaso?",
+a:["Safety I","Safety II","TEM","SHELL"],
+c:1,e:"Safety II analiza cómo las cosas van bien."},
+
+{q:"36. ¿Qué sistema proporciona vigilancia cooperativa?",
+a:["PSR","SSR","VOR","ILS"],
+c:1,e:"SSR es vigilancia cooperativa."},
+
+{q:"37. ¿Qué documento regula indicadores de aeronaves?",
+a:["Doc 8585","Doc 7910","Doc 9613","Doc 4444"],
+c:0,e:"Doc 8585 regula designadores."},
+
+{q:"38. ¿Qué tipo de navegación usa tiempo, rumbo y velocidad?",
+a:["RNAV","Visual","A estima","Radioeléctrica"],
+c:2,e:"Navegación a estima."},
+
+{q:"39. ¿Qué parámetro PBN detecta fallos del sistema?",
+a:["Exactitud","Integridad","Continuidad","Disponibilidad"],
+c:1,e:"Integridad detecta fallos."},
+
+{q:"40. ¿Qué mensaje AFTN tiene prioridad FF?",
+a:["Socorro","Urgencia","Plan de vuelo","Administrativo"],
+c:2,e:"FF corresponde a FPL y control."},
+
+{q:"41. ¿Qué fuerza se equilibra con peso en vuelo nivelado?",
+a:["Empuje","Resistencia","Sustentación","Factor de carga"],
+c:2,e:"Sustentación equilibra peso."},
+
+{q:"42. ¿Qué servicio publica AIP?",
+a:["ATS","AIS","CNS","ATFM"],
+c:1,e:"AIS publica AIP."},
+
+{q:"43. ¿Qué tipo de espacio aéreo permite VFR e IFR?",
+a:["A","B","C","G"],
+c:2,e:"Clase C permite VFR e IFR."},
+
+{q:"44. ¿Qué instrumento indica presión dinámica?",
+a:["Altímetro","Anemómetro","Variómetro","Compás"],
+c:1,e:"Anemómetro mide presión dinámica."},
+
+{q:"45. ¿Qué mensaje notifica cancelación?",
+a:["CHG","CNL","DLA","DEP"],
+c:1,e:"CNL cancela."},
+
+{q:"46. ¿Qué factor FH es organizacional?",
+a:["Fatiga","Carga mental","Cultura de seguridad","Atención"],
+c:2,e:"La cultura es organizacional."},
+
+{q:"47. ¿Qué servicio gestiona afluencia?",
+a:["ATS","AIS","ATFM","CNS"],
+c:2,e:"ATFM gestiona afluencia."},
+
+{q:"48. ¿Qué velocidad se expresa en Mach?",
+a:["IAS","CAS","TAS","GS"],
+c:2,e:"Mach se basa en TAS."},
+
+{q:"49. ¿Qué documento OACI regula separación?",
+a:["Doc 4444","Doc 7910","Doc 8168","Doc 9613"],
+c:0,e:"Doc 4444 regula separación."},
+
+{q:"50. ¿Cuántos puntos mínimos para APTO?",
+a:["20","25","30","35"],
+c:1,e:"Mínimo 25 puntos."}
+];
+
+const quiz=document.getElementById("quiz");
+questions.forEach((q,i)=>{
+ const d=document.createElement("div");
+ d.className="question";
+ d.innerHTML=`<p>${q.q}</p>`;
+ const a=document.createElement("div");
+ a.className="answers";
+ q.a.forEach((o,j)=>{
+  a.innerHTML+=`<label><input type="radio" name="q${i}" value="${j}"> ${o}</label>`;
+ });
+ d.appendChild(a);
+ quiz.appendChild(d);
+});
+
+let time=50*60;
+const timer=setInterval(()=>{
+ time--;
+ const m=Math.floor(time/60);
+ const s=time%60;
+ document.getElementById("timer").innerText=`Tiempo restante: ${m}:${s.toString().padStart(2,"0")}`;
+ if(time<=0){clearInterval(timer);finishExam();}
+},1000);
+
+function finishExam(){
+ clearInterval(timer);
+ let score=0,ok=0;
+ questions.forEach((q,i)=>{
+  const sel=document.querySelector(`input[name="q${i}"]:checked`);
+  const d=quiz.children[i];
+  if(sel){
+   if(parseInt(sel.value)===q.c){score+=1;ok++;d.classList.add("correct");}
+   else{score-=0.33;d.classList.add("incorrect");}
+  }
+  const e=document.createElement("div");
+  e.className="explanation";
+  e.innerText=q.e;
+  d.appendChild(e);
+ });
+ score=Math.max(score,0).toFixed(2);
+ document.getElementById("result").innerHTML=
+ `Aciertos: ${ok}/50<br>Nota final: ${score}<br>Resultado: ${score>=25?"APTO":"NO APTO"}`;
+}
+</script>
+
+</body>
+</html>
